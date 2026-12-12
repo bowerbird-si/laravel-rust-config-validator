@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-config-validator-conformance",
+    "description": "The PHP oracle for laravel-rust-config-validator's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ashallendesign/laravel-config-validator": "v3.0.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
