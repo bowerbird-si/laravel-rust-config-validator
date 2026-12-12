@@ -801,6 +801,7 @@ fn contains_any_leaf_value(value: &Value, haystack: &str) -> bool {
         Value::Number(n) => haystack.contains(&n.to_string()),
         Value::Array(items) => items.iter().any(|item| contains_any_leaf_value(item, haystack)),
         Value::Object(map) => map.values().any(|val| contains_any_leaf_value(val, haystack)),
-        Value::Null | Value::Bool(_) => false,
+        Value::Bool(b) => haystack.contains(&b.to_string()),
+        Value::Null => haystack.contains("null"),
     }
 }
