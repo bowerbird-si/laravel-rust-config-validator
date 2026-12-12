@@ -139,6 +139,7 @@ impl ConfigValidator {
         config: &Value,
         sections: &[S],
     ) -> Result<bool, ConfigValidatorError> {
+        self.errors.clear();
         if self.rulesets.is_empty() {
             return Err(ConfigValidatorError::NoRulesetsFound);
         }
@@ -267,7 +268,7 @@ impl ConfigValidator {
                         let msg = rule
                             .get_messages()
                             .get(check.rule_name())
-                            .cloned()
+                            .map(|custom| custom.replace(":attribute", &full_key))
                             .unwrap_or(default_msg);
                         if first_error.is_none() {
                             first_error = Some(msg.clone());
@@ -341,6 +342,15 @@ fn lookup_dotted<'a>(root: &'a Value, path: &str) -> (bool, Option<&'a Value>) {
         match current {
             Value::Object(map) => {
                 let Some(next) = map.get(segment) else {
+                    return (false, None);
+                };
+                current = next;
+            }
+            Value::Array(items) => {
+                let Ok(idx) = segment.parse::<usize>() else {
+                    return (false, None);
+                };
+                let Some(next) = items.get(idx) else {
                     return (false, None);
                 };
                 current = next;

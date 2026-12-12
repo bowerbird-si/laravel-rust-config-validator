@@ -178,18 +178,8 @@ impl ValidationRule {
                         reason: "between requires exactly two numeric bounds".to_owned(),
                     });
                 }
-                let lo = parts[0]
-                    .parse::<f64>()
-                    .map_err(|_| ConfigValidatorError::InvalidRuleSpec {
-                        rule: trimmed.to_owned(),
-                        reason: "invalid lower bound".to_owned(),
-                    })?;
-                let hi = parts[1]
-                    .parse::<f64>()
-                    .map_err(|_| ConfigValidatorError::InvalidRuleSpec {
-                        rule: trimmed.to_owned(),
-                        reason: "invalid upper bound".to_owned(),
-                    })?;
+                let lo = parse_f64(trimmed, Some(&parts[0]))?;
+                let hi = parse_f64(trimmed, Some(&parts[1]))?;
                 Ok(Self::Between(lo, hi))
             }
             _ => Err(ConfigValidatorError::InvalidRuleSpec {
@@ -285,7 +275,7 @@ impl ValidationRule {
             Self::Boolean => match value {
                 Some(Value::Bool(_)) => Ok(()),
                 Some(Value::Number(n)) if n.as_i64() == Some(0) || n.as_i64() == Some(1) => Ok(()),
-                Some(Value::String(s)) if matches!(s.as_str(), "0" | "1" | "true" | "false") => Ok(()),
+                Some(Value::String(s)) if matches!(s.as_str(), "0" | "1") => Ok(()),
                 _ => Err(format!("The {attribute} field must be true or false.")),
             },
             Self::Integer => match value {
@@ -501,10 +491,7 @@ impl ValidationRule {
                 }
             }
             Self::Custom { func, .. } => func(attribute, value).map_err(|msg| {
-                if value_as_string(value)
-                    .filter(|raw| !raw.is_empty())
-                    .is_some_and(|raw| msg.contains(&raw))
-                {
+                if value.is_some_and(|v| contains_any_leaf_value(v, &msg)) {
                     format!("The {attribute} field failed validation.")
                 } else {
                     msg
@@ -755,10 +742,14 @@ fn is_valid_email(s: &str) -> bool {
         && !domain.is_empty()
         && !local.contains(char::is_whitespace)
         && !domain.contains(char::is_whitespace)
+        && !local.starts_with('.')
+        && !local.ends_with('.')
+        && !local.contains("..")
         && !domain.contains('@')
         && domain.contains('.')
         && !domain.starts_with('.')
         && !domain.ends_with('.')
+        && !domain.contains("..")
 }
 
 fn is_valid_timezone(s: &str) -> bool {
@@ -802,4 +793,14 @@ fn is_valid_uuid(s: &str) -> bool {
         }
     }
     true
+}
+
+fn contains_any_leaf_value(value: &Value, haystack: &str) -> bool {
+    match value {
+        Value::String(s) => !s.is_empty() && haystack.contains(s.as_str()),
+        Value::Number(n) => haystack.contains(&n.to_string()),
+        Value::Array(items) => items.iter().any(|item| contains_any_leaf_value(item, haystack)),
+        Value::Object(map) => map.values().any(|val| contains_any_leaf_value(val, haystack)),
+        Value::Null | Value::Bool(_) => false,
+    }
 }

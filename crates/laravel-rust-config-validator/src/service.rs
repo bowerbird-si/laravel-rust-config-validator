@@ -156,6 +156,42 @@ impl AppConfigValidator {
         Ok(Value::Object(root))
     }
 
+    fn snapshot_for<S: AsRef<str>>(
+        &self,
+        config: &Config,
+        sections: &[S],
+    ) -> Result<Value, ConfigValidatorError> {
+        let mut root = Map::new();
+        let include = |name: &str| sections.is_empty() || sections.iter().any(|s| s.as_ref() == name);
+
+        if include("app") {
+            root.insert(
+                "app".to_owned(),
+                json!({
+                    "name": config.app.name,
+                    "env": config.app.env.as_str(),
+                    "debug": config.app.debug,
+                    "url": config.app.url,
+                    "key": config.app.key.as_deref(),
+                }),
+            );
+        }
+
+        for (section, extractor) in &self.extractors {
+            if include(section) {
+                root.insert(section.clone(), extractor(config)?);
+            }
+        }
+
+        for (section, value) in &self.extra_values {
+            if include(section) {
+                root.insert(section.clone(), value.clone());
+            }
+        }
+
+        Ok(Value::Object(root))
+    }
+
     /// Validates `config` using all registered rulesets (or only `sections` when non-empty).
     ///
     /// When `environment_override` is `Some`, it overrides `config.app.env`.
@@ -170,7 +206,7 @@ impl AppConfigValidator {
         sections: &[S],
         environment_override: Option<&str>,
     ) -> Result<(), ConfigValidatorError> {
-        let snapshot = self.snapshot(config)?;
+        let snapshot = self.snapshot_for(config, sections)?;
         let env = environment_override.unwrap_or_else(|| config.app.env.as_str());
 
         let mut validator = ConfigValidator::new(env);
@@ -192,7 +228,7 @@ impl AppConfigValidator {
         sections: &[S],
         environment_override: Option<&str>,
     ) -> Result<(bool, String), ConfigValidatorError> {
-        let snapshot = self.snapshot(config)?;
+        let snapshot = self.snapshot_for(config, sections)?;
         let env = environment_override.unwrap_or_else(|| config.app.env.as_str());
 
         let mut validator = ConfigValidator::new(env);
