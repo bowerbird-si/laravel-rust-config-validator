@@ -80,11 +80,13 @@ impl AppConfigValidator {
         self.extractors.insert(
             section_name,
             Arc::new(move |cfg: &Config| {
-                serde_json::to_value(cfg.section::<S>()).map_err(|source| {
-                    ConfigValidatorError::Serialization {
+                let Some(section) = cfg.get::<S>() else {
+                    return Err(ConfigValidatorError::UnknownSection {
                         section: name_for_err.clone(),
-                        source,
-                    }
+                    });
+                };
+                serde_json::to_value(section).map_err(|_| ConfigValidatorError::Serialization {
+                    section: name_for_err.clone(),
                 })
             }),
         );
@@ -139,7 +141,7 @@ impl AppConfigValidator {
                 "env": config.app.env.as_str(),
                 "debug": config.app.debug,
                 "url": config.app.url,
-                "key": config.app.key.as_ref().map(|_| "[configured]"),
+                "key": config.app.key.as_deref(),
             }),
         );
 

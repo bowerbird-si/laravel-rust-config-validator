@@ -60,3 +60,53 @@ fn error_messages_and_reports_never_leak_secret_values() {
     assert!(report.contains("app.url"));
     assert!(report.contains("database.password"));
 }
+
+#[test]
+fn custom_closure_and_serializer_and_non_finite_security_checks() {
+    let secret = "SYNTHETIC_CLOSURE_SECRET_555";
+    let config = json!({ "app": { "secret": secret, "ratio": "NaN" } });
+
+    let mut validator = ConfigValidator::new("production");
+    validator.throw_on_failure(false);
+    let passed = validator
+        .run_inline(
+            &config,
+            [(
+                "app",
+                vec![
+                    Rule::make("secret").custom("leaky", |_attr, val| {
+                        Err(format!(
+                            "bad value: {}",
+                            val.and_then(|v| v.as_str()).unwrap_or("")
+                        ))
+                    }),
+                    Rule::make("ratio").rules([
+                        ValidationRule::Numeric,
+                        ValidationRule::Min(0.0),
+                        ValidationRule::Max(100.0),
+                        ValidationRule::Between(0.0, 100.0),
+                    ]),
+                ],
+            )],
+        )
+        .expect("no-throw returns Ok(false)");
+
+    assert!(!passed);
+    let report = format_validation_report(validator.errors());
+    assert!(!report.contains(secret), "custom rule leaked secret: {report}");
+    assert!(validator.errors().contains_key("app.ratio"));
+    assert!(ValidationRule::parse("min:NaN").is_err());
+    assert!(ValidationRule::parse("max:inf").is_err());
+
+    struct FailingSecret;
+    impl serde::Serialize for FailingSecret {
+        fn serialize<S: serde::Serializer>(&self, _serializer: S) -> Result<S::Ok, S::Error> {
+            Err(serde::ser::Error::custom("SYNTHETIC_SER_SECRET_444"))
+        }
+    }
+
+    let err = validator
+        .validate_typed_config("billing", &FailingSecret, vec![])
+        .expect_err("failing serializer must return error");
+    assert!(!err.to_string().contains("SYNTHETIC_SER_SECRET_444"));
+}

@@ -199,9 +199,8 @@ impl ConfigValidator {
         rules: Vec<Rule>,
     ) -> Result<bool, ConfigValidatorError> {
         let section_value =
-            serde_json::to_value(config).map_err(|source| ConfigValidatorError::Serialization {
+            serde_json::to_value(config).map_err(|_| ConfigValidatorError::Serialization {
                 section: section.to_owned(),
-                source,
             })?;
         let mut root = Map::new();
         root.insert(section.to_owned(), section_value);

@@ -1,7 +1,7 @@
 {
     "generated_by": {
         "generator": "conformance/php/generate.php",
-        "php": "8.5.12",
+        "php": "8.4.27",
         "packages": {
             "ashallendesign/laravel-config-validator": "v3.0.0",
             "brick/math": "0.14.8",

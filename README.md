@@ -92,7 +92,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-config-validator/bl
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-20 tests · 16 PHP fixtures (counted by `kit readme`)
+21 tests · 16 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

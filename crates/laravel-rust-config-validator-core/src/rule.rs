@@ -294,8 +294,8 @@ impl ValidationRule {
                 _ => Err(format!("The {attribute} field must be an integer.")),
             },
             Self::Numeric => match value {
-                Some(Value::Number(_)) => Ok(()),
-                Some(Value::String(s)) if s.trim().parse::<f64>().is_ok() => Ok(()),
+                Some(Value::Number(n)) if n.as_f64().is_some_and(f64::is_finite) => Ok(()),
+                Some(Value::String(s)) if s.trim().parse::<f64>().is_ok_and(f64::is_finite) => Ok(()),
                 _ => Err(format!("The {attribute} field must be a number.")),
             },
             Self::Array => match value {
@@ -325,13 +325,13 @@ impl ValidationRule {
                 }
             }
             Self::Min(min) => {
-                let Some(size) = measure_value(value, is_numeric_field) else {
+                let Some(size) = measure_value(value, is_numeric_field).filter(|v| v.is_finite()) else {
                     return Err(format!(
                         "The {attribute} field must be at least {}.",
                         fmt_num(*min)
                     ));
                 };
-                if size < *min {
+                if !min.is_finite() || size < *min {
                     Err(match value {
                         Some(Value::String(_)) if !is_numeric_field => format!(
                             "The {attribute} field must be at least {} characters.",
@@ -348,13 +348,13 @@ impl ValidationRule {
                 }
             }
             Self::Max(max) => {
-                let Some(size) = measure_value(value, is_numeric_field) else {
+                let Some(size) = measure_value(value, is_numeric_field).filter(|v| v.is_finite()) else {
                     return Err(format!(
                         "The {attribute} field must not be greater than {}.",
                         fmt_num(*max)
                     ));
                 };
-                if size > *max {
+                if !max.is_finite() || size > *max {
                     Err(match value {
                         Some(Value::String(_)) if !is_numeric_field => format!(
                             "The {attribute} field must not be greater than {} characters.",
@@ -374,14 +374,14 @@ impl ValidationRule {
                 }
             }
             Self::Between(lo, hi) => {
-                let Some(size) = measure_value(value, is_numeric_field) else {
+                let Some(size) = measure_value(value, is_numeric_field).filter(|v| v.is_finite()) else {
                     return Err(format!(
                         "The {attribute} field must be between {} and {}.",
                         fmt_num(*lo),
                         fmt_num(*hi)
                     ));
                 };
-                if size < *lo || size > *hi {
+                if !lo.is_finite() || !hi.is_finite() || size < *lo || size > *hi {
                     Err(match value {
                         Some(Value::String(_)) if !is_numeric_field => format!(
                             "The {attribute} field must be between {} and {} characters.",
@@ -404,10 +404,10 @@ impl ValidationRule {
                 }
             }
             Self::Size(expected) => {
-                let Some(size) = measure_value(value, is_numeric_field) else {
+                let Some(size) = measure_value(value, is_numeric_field).filter(|v| v.is_finite()) else {
                     return Err(format!("The {attribute} field must be {}.", fmt_num(*expected)));
                 };
-                if (size - *expected).abs() > f64::EPSILON {
+                if !expected.is_finite() || (size - *expected).abs() > f64::EPSILON {
                     Err(match value {
                         Some(Value::String(_)) if !is_numeric_field => {
                             format!("The {attribute} field must be {} characters.", fmt_num(*expected))
@@ -500,7 +500,16 @@ impl ValidationRule {
                     Err(format!("The {attribute} field must be accepted."))
                 }
             }
-            Self::Custom { func, .. } => func(attribute, value),
+            Self::Custom { func, .. } => func(attribute, value).map_err(|msg| {
+                if value_as_string(value)
+                    .filter(|raw| !raw.is_empty())
+                    .is_some_and(|raw| msg.contains(&raw))
+                {
+                    format!("The {attribute} field failed validation.")
+                } else {
+                    msg
+                }
+            }),
         }
     }
 }
@@ -672,12 +681,20 @@ fn parse_f64(rule: &str, args: Option<&str>) -> Result<f64, ConfigValidatorError
             reason: "missing numeric argument".to_owned(),
         });
     };
-    raw.trim()
+    let val = raw
+        .trim()
         .parse::<f64>()
         .map_err(|_| ConfigValidatorError::InvalidRuleSpec {
             rule: rule.to_owned(),
             reason: "invalid numeric argument".to_owned(),
-        })
+        })?;
+    if !val.is_finite() {
+        return Err(ConfigValidatorError::InvalidRuleSpec {
+            rule: rule.to_owned(),
+            reason: "numeric argument must be finite".to_owned(),
+        });
+    }
+    Ok(val)
 }
 
 pub(crate) fn is_empty_value(value: Option<&Value>) -> bool {

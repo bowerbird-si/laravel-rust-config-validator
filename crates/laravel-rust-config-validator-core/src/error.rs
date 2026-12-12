@@ -51,13 +51,13 @@ pub enum ConfigValidatorError {
     },
 
     /// A typed configuration value could not be serialized for rule evaluation.
-    #[error("Failed to serialize configuration section `{section}`: {source}")]
+    ///
+    /// The underlying serializer diagnostic is intentionally omitted so custom serializers
+    /// cannot leak raw configuration values through error messages.
+    #[error("Failed to serialize configuration section `{section}`.")]
     Serialization {
         /// The config section being serialized.
         section: String,
-        /// The underlying serialization error.
-        #[source]
-        source: serde_json::Error,
     },
 }
 
