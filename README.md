@@ -1,7 +1,7 @@
 # laravel-rust-config-validator
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-config-validator/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-config-validator/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-config-validator/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2016%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-config-validator/blob/main/crates/laravel-rust-config-validator/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-config-validator/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-config-validator/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-config-validator?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-config-validator) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-config-validator?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-config-validator) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2016%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-config-validator/blob/main/crates/laravel-rust-config-validator/src/lib.rs)
 <!-- /kit:badges -->
 
 Rust port of [`ashallendesign/laravel-config-validator`](https://github.com/ash-jc-allen/laravel-config-validator): validate application configuration at boot or via `config:validate`, without ever printing secret config values.
@@ -15,7 +15,7 @@ that PHP itself generates.
 
 ```toml
 [dependencies]
-laravel-rust-config-validator = { git = "https://github.com/bowerbird-si/laravel-rust-config-validator" }
+laravel-rust-config-validator = "0.1"
 ```
 
 ```rust

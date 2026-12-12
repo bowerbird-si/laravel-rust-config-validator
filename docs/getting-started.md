@@ -7,13 +7,13 @@ Install `laravel-rust-config-validator`, define your first configuration ruleset
 Add the crate to your project:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-config-validator laravel-rust-config-validator
+cargo add laravel-rust-config-validator
 ```
 
 If you only need the framework-free validator core without `laravel-rust`:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-config-validator laravel-rust-config-validator-core
+cargo add laravel-rust-config-validator-core
 ```
 
 ## Minimal example

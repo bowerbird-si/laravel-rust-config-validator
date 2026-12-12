@@ -6,6 +6,9 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-12
+
 ### Added
 
 - The package scaffold.
+- implement config validator core, PHP parity fixtures, Laravel 0.3 adapter, and docs

@@ -1,6 +1,6 @@
 tagline = "Validate Laravel for Rust application configuration at boot or with config:validate, without leaking secret values."
 lead = "Rust port of ashallendesign/laravel-config-validator v3.0.0. Define rulesets with a typed Rust builder, filter rules by environment, validate typed config structs at startup, and run config:validate in CI or deploys."
-install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-config-validator laravel-rust-config-validator"
+install = "cargo add laravel-rust-config-validator"
 
 [[feature]]
 title = "Typed Rule builder"
