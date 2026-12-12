@@ -10,7 +10,7 @@ name = "laravel-rust-config-validator"
 slug = "config-validator"
 language = "rust"
 kind = "port"
-description = "Rust port of ashallendesign/laravel-config-validator: TODO: one sentence on what laravel-rust-config-validator does."
+description = "Rust port of ashallendesign/laravel-config-validator: validate application configuration at boot or via config:validate."
 status = "pre-release"          # pre-release until the first release, then alpha | beta | stable
 laravel = true
 maintenance = "active"          # active | maintenance | unmaintained
@@ -29,7 +29,7 @@ scorecard_badge = false         # true once an OpenSSF Scorecard report is publi
 
 [ci]
 services = []                   # postgres, redis, mysql: started by `kit ci` in CI
-run_examples = []               # examples to run, not just build
+run_examples = ["quickstart"]   # examples to run, not just build
 
 [ci.env]
 # TEST_DATABASE_URL = "{postgres_url}"

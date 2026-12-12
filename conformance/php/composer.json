@@ -5,7 +5,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "ashallendesign/laravel-config-validator": "v3.0.0"
+        "ashallendesign/laravel-config-validator": "v3.0.0",
+        "orchestra/testbench": "^10.0"
     },
     "config": {
         "sort-packages": true

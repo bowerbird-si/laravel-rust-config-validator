@@ -12,8 +12,8 @@ homepage = "https://oss.bowerbird.si/config-validator/"
 authors = ["Bowerbird SI"]
 
 [workspace.dependencies]
-# The framework, when a crate needs it (add `laravel-rust.workspace = true` to that crate):
-# laravel-rust = { version = "0.3", default-features = false }
+# The framework, for the adapter crate (`laravel-rust.workspace = true`).
+laravel-rust = { version = "0.3", default-features = false }
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"

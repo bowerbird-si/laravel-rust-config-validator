@@ -1,0 +1,255 @@
+{
+  "cases": [
+    {
+      "id": "rule-builder-chaining-and-getters",
+      "fn": "rule_inspect",
+      "field": "url",
+      "rule_calls": [["required", "string"], ["url"]],
+      "message_calls": [{"required": "URL is required."}, {"url": "URL must be valid."}],
+      "environment_calls": [["production"], ["staging"]]
+    },
+    {
+      "id": "run-inline-valid-basic",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.name": "Example App",
+        "app.debug": false,
+        "app.url": "https://example.com"
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "name", "rules": ["required", "string"]},
+          {"field": "debug", "rules": ["required", "boolean"]},
+          {"field": "url", "rules": ["required", "url"]}
+        ]
+      },
+      "throw_on_failure": true
+    },
+    {
+      "id": "run-inline-invalid-throws-first-error",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.name": "",
+        "app.url": "not-a-url"
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "name", "rules": ["required", "string"]},
+          {"field": "url", "rules": ["required", "url"]}
+        ]
+      },
+      "throw_on_failure": true
+    },
+    {
+      "id": "run-inline-invalid-no-throw-collects-errors",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.name": "",
+        "app.url": "not-a-url"
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "name", "rules": ["required", "string"]},
+          {"field": "url", "rules": ["required", "url"]}
+        ]
+      },
+      "throw_on_failure": false
+    },
+    {
+      "id": "run-inline-preserves-dotted-key-names",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.maintenance.driver": 12345
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "maintenance.driver", "rules": ["required", "string"]}
+        ]
+      },
+      "throw_on_failure": false
+    },
+    {
+      "id": "run-inline-env-filter-skips-non-matching",
+      "fn": "run_inline",
+      "env": "local",
+      "config": {
+        "app.key": null
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "key", "rules": ["required", "string"], "environments": ["production"]}
+        ]
+      },
+      "throw_on_failure": true
+    },
+    {
+      "id": "run-inline-env-filter-applies-matching",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.key": null
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "key", "rules": ["required", "string"], "environments": ["production"]}
+        ]
+      },
+      "throw_on_failure": false
+    },
+    {
+      "id": "run-inline-custom-messages",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.name": ""
+      },
+      "rule_groups": {
+        "app": [
+          {
+            "field": "name",
+            "rules": ["required", "string"],
+            "messages": {"required": "APP_NAME must be configured."}
+          }
+        ]
+      },
+      "throw_on_failure": false
+    },
+    {
+      "id": "run-inline-nullable-allows-null",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.asset_url": null
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "asset_url", "rules": ["nullable", "url"]}
+        ]
+      },
+      "throw_on_failure": true
+    },
+    {
+      "id": "run-inline-nullable-validates-when-present",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.asset_url": "not-a-url"
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "asset_url", "rules": ["nullable", "url"]}
+        ]
+      },
+      "throw_on_failure": false
+    },
+    {
+      "id": "run-inline-in-and-not-in-rules",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.env": "staging",
+        "cache.default": "array"
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "env", "rules": ["required", "in:local,staging,production"]}
+        ],
+        "cache": [
+          {"field": "default", "rules": ["required", "not_in:array,null"]}
+        ]
+      },
+      "throw_on_failure": false
+    },
+    {
+      "id": "run-inline-integer-numeric-min-max-between",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "mail.port": 587,
+        "session.lifetime": 0,
+        "queue.retry_after": 90
+      },
+      "rule_groups": {
+        "mail": [
+          {"field": "port", "rules": ["required", "integer", "between:1,65535"]}
+        ],
+        "session": [
+          {"field": "lifetime", "rules": ["required", "integer", "min:1"]}
+        ],
+        "queue": [
+          {"field": "retry_after", "rules": ["required", "numeric", "max:60"]}
+        ]
+      },
+      "throw_on_failure": false
+    },
+    {
+      "id": "run-inline-custom-closure-rule",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.code": "lowercase"
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "code", "rules": ["required", "__closure_non_empty_upper__"]}
+        ]
+      },
+      "throw_on_failure": false
+    },
+    {
+      "id": "run-inline-array-and-timezone-and-email",
+      "fn": "run_inline",
+      "env": "production",
+      "config": {
+        "app.timezone": "UTC",
+        "app.providers": ["a", "b"],
+        "mail.from.address": "invalid-email"
+      },
+      "rule_groups": {
+        "app": [
+          {"field": "timezone", "rules": ["required", "timezone"]},
+          {"field": "providers", "rules": ["required", "array"]}
+        ],
+        "mail": [
+          {"field": "from.address", "rules": ["required", "email"]}
+        ]
+      },
+      "throw_on_failure": false
+    },
+    {
+      "id": "command-validate-passes",
+      "fn": "command_validate",
+      "env": "production",
+      "config": {
+        "app.name": "Example App"
+      },
+      "files": {
+        "app": [
+          {"field": "name", "rules": ["required", "string"]}
+        ]
+      }
+    },
+    {
+      "id": "command-validate-fails-and-filters-files",
+      "fn": "command_validate",
+      "env": "production",
+      "config": {
+        "app.name": "Example App",
+        "mail.host": ""
+      },
+      "files": {
+        "app": [
+          {"field": "name", "rules": ["required", "string"]}
+        ],
+        "mail": [
+          {"field": "host", "rules": ["required", "string"]}
+        ]
+      },
+      "filter_files": ["mail"]
+    }
+  ]
+}

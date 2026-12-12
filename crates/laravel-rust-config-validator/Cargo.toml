@@ -1,10 +1,10 @@
 [package]
 name = "laravel-rust-config-validator"
-description = "Rust port of ashallendesign/laravel-config-validator: TODO: one sentence on what laravel-rust-config-validator does. Community package, not affiliated with Laravel."
+description = "Rust port of ashallendesign/laravel-config-validator: validate application configuration at boot or via config:validate. Community package, not affiliated with Laravel."
 documentation = "https://docs.rs/laravel-rust-config-validator"
 readme = "README.md"
-keywords = ["laravel", "config-validator", "laravel-config-valid", "ashallendesign"]
-categories = ["web-programming"]
+keywords = ["laravel", "config", "validation", "config-validator", "ashallendesign"]
+categories = ["config", "web-programming"]
 include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
@@ -15,6 +15,13 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+laravel-rust = { workspace = true }
+laravel-rust-config-validator-core = { path = "../laravel-rust-config-validator-core", version = "0.1.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true

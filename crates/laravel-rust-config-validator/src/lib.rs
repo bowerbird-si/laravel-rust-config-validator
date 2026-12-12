@@ -1,26 +1,22 @@
-//! Rust port of ashallendesign/laravel-config-validator: TODO: one sentence on what laravel-rust-config-validator does.
+//! Rust port of [`ashallendesign/laravel-config-validator`](https://github.com/ash-jc-allen/laravel-config-validator)
+//! v3.0.0 for Laravel for Rust.
 //!
-//! Upstream: <https://github.com/ash-jc-allen/laravel-config-validator>
+//! Validates application configuration at boot or via the `config:validate` console command,
+//! without ever printing raw configuration values in error messages or command output.
 //!
-//! ```
-//! assert_eq!(laravel_rust_config_validator::version(), env!("CARGO_PKG_VERSION"));
-//! ```
+//! Community package, not affiliated with Laravel.
+
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
-/// The version of this crate.
-///
-/// ```
-/// assert!(!laravel_rust_config_validator::version().is_empty());
-/// ```
-pub fn version() -> &'static str {
-    env!("CARGO_PKG_VERSION")
-}
+pub mod command;
+pub mod provider;
+pub mod service;
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn version_is_set() {
-        assert_eq!(super::version(), env!("CARGO_PKG_VERSION"));
-    }
-}
+pub use command::ValidateConfigCommand;
+pub use laravel_rust_config_validator_core::{
+    ConfigValidator, ConfigValidatorError, CustomRuleFn, ENV_LOCAL, ENV_PRODUCTION, ENV_TESTING, Rule,
+    ValidationRule, defaults, format_validation_report,
+};
+pub use provider::ConfigValidatorServiceProvider;
+pub use service::AppConfigValidator;

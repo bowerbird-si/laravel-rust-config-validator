@@ -1,0 +1,24 @@
+[package]
+name = "laravel-rust-config-validator-core"
+description = "Rust port of ashallendesign/laravel-config-validator: framework-free config ruleset builder and validator. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-config-validator-core"
+readme = "README.md"
+keywords = ["laravel", "config", "validation", "ashallendesign", "startup"]
+categories = ["config", "web-programming"]
+include = ["src/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+url = "2"
+
+[lints]
+workspace = true

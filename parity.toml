@@ -5,12 +5,11 @@ schema = 1
 [upstream]
 package = "ashallendesign/laravel-config-validator"
 version = "3.0.0"
-commit = "e5dc18466fccc74acd91fe42fe3fee9a9d7a7b96"     # the full commit SHA of that release
+commit = "e5dc18466fccc74acd91fe42fe3fee9a9d7a7b96"
 license = "MIT"
 url = "https://github.com/ash-jc-allen/laravel-config-validator"
 
 [environment]
-# The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
 image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
 php = "8.4"
 
@@ -23,19 +22,158 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 16
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-12
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of ashallendesign/laravel-config-validator"
-status = "planned"
+id = "rule.make"
+upstream = "Rule::make($fieldName)"
+status = "covered"
 core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::rule_builder_chaining_and_getters", "conformance/cases/config_validator.json#rule-builder-chaining-and-getters"]
+
+[[ability]]
+id = "rule.rules"
+upstream = "Rule::rules(array $rules)"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::rule_builder_chaining_and_getters", "conformance/cases/config_validator.json#rule-builder-chaining-and-getters"]
+
+[[ability]]
+id = "rule.messages"
+upstream = "Rule::messages(array $messages)"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_custom_messages", "conformance/cases/config_validator.json#run-inline-custom-messages"]
+
+[[ability]]
+id = "rule.environments"
+upstream = "Rule::environments(array $environments)"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_env_filter_skips_non_matching", "conformance/cases/config_validator.json#run-inline-env-filter-skips-non-matching"]
+
+[[ability]]
+id = "rule.env-constants"
+upstream = "Rule::ENV_PRODUCTION, Rule::ENV_LOCAL, Rule::ENV_TESTING"
+status = "covered"
+core = false
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::rule_builder_chaining_and_getters", "conformance/cases/config_validator.json#rule-builder-chaining-and-getters"]
+
+[[ability]]
+id = "rule.getters"
+upstream = "Rule::getFieldName(), getRules(), getMessages(), getEnvironments()"
+status = "covered"
+core = false
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::rule_builder_chaining_and_getters", "conformance/cases/config_validator.json#rule-builder-chaining-and-getters"]
+
+[[ability]]
+id = "validator.run-inline"
+upstream = "ConfigValidator::runInline(array $ruleGroups)"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_valid_basic", "conformance/cases/config_validator.json#run-inline-valid-basic"]
+
+[[ability]]
+id = "validator.run"
+upstream = "ConfigValidator::run(array $configFiles, ?string $validationFolderPath)"
+status = "diverged"
+core = true
+reason = "Rust rulesets are registered in code via ConfigValidator::register_ruleset / AppConfigValidator::with_ruleset rather than dynamically requiring PHP files from config-validation/*.php; section filtering by name is preserved."
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_registered_rulesets_and_missing_ruleset_errors"]
+
+[[ability]]
+id = "validator.throw-on-failure"
+upstream = "ConfigValidator::throwExceptionOnFailure(bool)"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_invalid_throws_first_error", "crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_invalid_no_throw_collects_errors"]
+
+[[ability]]
+id = "validator.errors"
+upstream = "ConfigValidator::errors()"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_invalid_no_throw_collects_errors", "conformance/cases/config_validator.json#run-inline-invalid-no-throw-collects-errors"]
+
+[[ability]]
+id = "validator.preserve-key-names"
+upstream = "Preserves dotted config key names in validation error messages"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_preserves_dotted_key_names", "conformance/cases/config_validator.json#run-inline-preserves-dotted-key-names"]
+
+[[ability]]
+id = "validator.environment-filtering"
+upstream = "Skips rules whose environments list excludes the current app environment"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_env_filter_applies_matching", "conformance/cases/config_validator.json#run-inline-env-filter-applies-matching"]
+
+[[ability]]
+id = "validator.nested-keys"
+upstream = "Validates nested dotted config keys (e.g. maintenance.driver, from.address)"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_array_and_timezone_and_email", "conformance/cases/config_validator.json#run-inline-array-and-timezone-and-email"]
+
+[[ability]]
+id = "validator.custom-messages"
+upstream = "Applies custom per-rule error messages for a config field"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_custom_messages", "conformance/cases/config_validator.json#run-inline-custom-messages"]
+
+[[ability]]
+id = "validator.custom-closure-rule"
+upstream = "Supports custom closure validation rules"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_inline_custom_closure_rule", "conformance/cases/config_validator.json#run-inline-custom-closure-rule"]
+
+[[ability]]
+id = "validator.errors-missing-ruleset"
+upstream = "NoValidationFilesFoundException / DirectoryNotFoundException"
+status = "covered"
+core = false
+tests = ["crates/laravel-rust-config-validator-core/tests/conformance.rs::run_registered_rulesets_and_missing_ruleset_errors"]
+
+[[ability]]
+id = "command.config-validate"
+upstream = "php artisan config:validate --files=..."
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator/tests/adapter.rs::validate_report_filters_sections_and_environment", "conformance/cases/config_validator.json#command-validate-passes", "conformance/cases/config_validator.json#command-validate-fails-and-filters-files"]
+
+[[ability]]
+id = "command.config-validate-no-value-leak"
+upstream = "validate-config.blade.php command output"
+status = "diverged"
+core = true
+reason = "Security improvement: PHP's validate-config.blade.php prints raw config values; this port intentionally prints only config key names and failed rule messages so secrets (app keys, DB passwords, API tokens) never leak."
+tests = ["crates/laravel-rust-config-validator-core/tests/security.rs::error_messages_and_reports_never_leak_secret_values", "crates/laravel-rust-config-validator/tests/adapter.rs::provider_aborts_boot_on_invalid_config_without_leaking_secret"]
+
+[[ability]]
+id = "command.make-config-validation"
+upstream = "php artisan make:config-validation"
+status = "diverged"
+core = false
+reason = "Rust rulesets are typed Rust code registered via builders rather than generated PHP stub files."
+
+[[ability]]
+id = "provider.publish-defaults"
+upstream = "vendor:publish --tag=config-validator-defaults-laravel-*"
+status = "covered"
+core = false
+tests = ["crates/laravel-rust-config-validator/tests/adapter.rs::typed_config_struct_validation_at_startup"]
+
+[[ability]]
+id = "provider.boot-validation"
+upstream = "ConfigValidatorProvider registration and boot-time validation"
+status = "covered"
+core = true
+tests = ["crates/laravel-rust-config-validator/tests/adapter.rs::provider_boots_when_config_is_valid", "crates/laravel-rust-config-validator/tests/adapter.rs::provider_aborts_boot_on_invalid_config_without_leaking_secret"]

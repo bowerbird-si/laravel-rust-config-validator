@@ -1,0 +1,55 @@
+tagline = "Validate Laravel for Rust application configuration at boot or with config:validate, without leaking secret values."
+lead = "Rust port of ashallendesign/laravel-config-validator v3.0.0. Define rulesets with a typed Rust builder, filter rules by environment, validate typed config structs at startup, and run config:validate in CI or deploys."
+install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-config-validator laravel-rust-config-validator"
+
+[[feature]]
+title = "Typed Rule builder"
+text = "Compose built-in rules, Laravel rule strings, custom closures, custom messages, and environment filters in Rust."
+
+[[feature]]
+title = "Boot-time validation"
+text = "Abort application startup before serving traffic when required production settings are missing or invalid."
+
+[[feature]]
+title = "config:validate command"
+text = "Run config:validate with --files and --environment flags in deploys and CI pipelines."
+
+[[feature]]
+title = "Secret-safe output"
+text = "Error messages and console reports name only the config key and failed rule—never raw config values."
+
+[[example]]
+title = "Validate inline rules"
+lang = "rust"
+code = """
+use laravel_rust_config_validator::{ConfigValidator, ENV_PRODUCTION, Rule, ValidationRule};
+use serde_json::json;
+
+let config = json!({ "app": { "name": "Example App", "url": "https://example.com" } });
+let mut validator = ConfigValidator::new(ENV_PRODUCTION);
+validator.run_inline(&config, [(
+    "app",
+    vec![
+        Rule::make("name").rules([ValidationRule::Required, ValidationRule::String]),
+        Rule::make("url").rules([ValidationRule::Required, ValidationRule::Url]),
+    ],
+)])?;
+"""
+
+[[example]]
+title = "Register boot-time validation"
+lang = "rust"
+code = """
+use laravel::Application;
+use laravel_rust_config_validator::{
+    AppConfigValidator, ConfigValidatorServiceProvider, defaults,
+};
+
+let validator = AppConfigValidator::new()
+    .with_ruleset("app", defaults::app())
+    .validate_on_boot(true);
+
+let _builder = Application::configure().with_providers(|providers| {
+    providers.add(ConfigValidatorServiceProvider::new(validator));
+});
+"""
