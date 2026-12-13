@@ -6,7 +6,7 @@ How `laravel-rust-config-validator` protects sensitive configuration values duri
 
 Application configuration routinely contains secrets such as `APP_KEY`, database passwords, mail credentials, and third-party API tokens.
 
-Unlike PHP's `validate-config.blade.php` view, `laravel-rust-config-validator` never embeds raw configuration values in:
+This package never embeds raw configuration values in:
 
 - `ConfigValidatorError` messages or `Display` output;
 - `ConfigValidator::errors()` maps;

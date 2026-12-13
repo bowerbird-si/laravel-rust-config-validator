@@ -76,7 +76,7 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 ## Differences from PHP
 
 - **Rulesets are Rust code (`validator.run`, `command.make-config-validation`):** instead of `require`-ing PHP files from `config-validation/*.php`, register rulesets in Rust with `ConfigValidator::register_ruleset` or `AppConfigValidator::with_ruleset`. Section filtering (`--files=app,mail`) is preserved.
-- **No raw config values in command output (`command.config-validate-no-value-leak`):** PHP's `validate-config.blade.php` prints raw config values. This port intentionally prints only dotted config key names and failed rule messages so secrets never leak.
+- **No raw config values in command output (`command.config-validate-no-value-leak`):** The command prints only the config key names and the failed rule messages, never the values.
 
 ## Installation and configuration
 
