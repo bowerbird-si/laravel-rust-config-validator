@@ -1545,7 +1545,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-config-validator"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "laravel-rust",
  "laravel-rust-config-validator-core",
@@ -1556,7 +1556,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-config-validator-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",

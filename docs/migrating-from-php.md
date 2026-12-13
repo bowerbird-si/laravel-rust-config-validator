@@ -21,4 +21,4 @@ Mapping from `ashallendesign/laravel-config-validator` v3.0.0 to `laravel-rust-c
 1. **Rulesets are Rust code, not PHP files (`validator.run`, `command.make-config-validation`):**
    Instead of `require`-ing `config-validation/*.php` files at runtime, register rulesets in Rust with `ConfigValidator::register_ruleset` or `AppConfigValidator::with_ruleset`. Section filtering by name (`--files=app,mail`) works the same way.
 2. **No raw config values in command output (`command.config-validate-no-value-leak`):**
-   PHP's `validate-config.blade.php` prints `Value: {{ config($configField) }}`. Because config frequently holds secrets (app keys, database passwords, API tokens), this port never prints raw config values in error messages or console output.
+   The command prints only the config key names and the failed rule messages, never the values.

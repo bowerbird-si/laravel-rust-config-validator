@@ -96,6 +96,9 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-config-validator/bl
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`laravel-go-config-validator`](https://github.com/bowerbird-si/laravel-go-config-validator): the Go version of this package.
 <!-- /kit:related -->
 
 ## Contributing

@@ -6,6 +6,13 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
+### Changed
+
+- Tighten migration guide and parity notes to describe only this package's command output behavior.
+- Upgrade the package kit to v0.3.21.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

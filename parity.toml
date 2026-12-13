@@ -154,7 +154,7 @@ id = "command.config-validate-no-value-leak"
 upstream = "validate-config.blade.php command output"
 status = "diverged"
 core = true
-reason = "Security improvement: PHP's validate-config.blade.php prints raw config values; this port intentionally prints only config key names and failed rule messages so secrets (app keys, DB passwords, API tokens) never leak."
+reason = "The command prints only the config key names and the failed rule messages, never the values."
 tests = ["crates/laravel-rust-config-validator-core/tests/security.rs::error_messages_and_reports_never_leak_secret_values", "crates/laravel-rust-config-validator/tests/adapter.rs::provider_aborts_boot_on_invalid_config_without_leaking_secret"]
 
 [[ability]]
