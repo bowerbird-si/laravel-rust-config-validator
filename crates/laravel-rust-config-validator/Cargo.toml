@@ -16,7 +16,7 @@ authors.workspace = true
 
 [dependencies]
 laravel-rust = { workspace = true }
-laravel-rust-config-validator-core = { path = "../laravel-rust-config-validator-core", version = "0.1.2" }
+laravel-rust-config-validator-core = { path = "../laravel-rust-config-validator-core", version = "0.2.0" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
