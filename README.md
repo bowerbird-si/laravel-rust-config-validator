@@ -9,13 +9,13 @@ Rust port of [`ashallendesign/laravel-config-validator`](https://github.com/ash-
 It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
 that PHP itself generates.
 
-**Status:** alpha (`0.3.0`).
+**Status:** alpha (`0.4.0`).
 
 ## Quick start
 
 ```toml
 [dependencies]
-laravel-rust-config-validator = "0.3"
+laravel-rust-config-validator = "0.4"
 ```
 
 ```rust
@@ -87,7 +87,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-config-validator/bl
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-config-validator` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
+| `laravel-rust-config-validator` | `laravel-rust` 0.7 | 0.7.0 | 0.7.0 | 1.99 |
 | `laravel-rust-config-validator-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
